@@ -1,23 +1,24 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { Task } from './entities/task.entity';
+import { CreateTaskDto } from './dtos/create-task.dto';
 
 @Injectable()
 export class TasksService {
-  private tasks = [
-    { id: 1, title: 'Learn NestJS' },
-    { id: 2, title: 'Deploy Application' },
-  ];
+  constructor(
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
+  ) {}
 
-  findAll() {
-    return this.tasks;
+  async findAll(): Promise<Task[]> {
+    return this.taskRepository.find();
   }
 
-  create(title: string) {
-    const task = {
-      id: this.tasks.length + 1,
-      title,
-    };
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    const task = this.taskRepository.create(createTaskDto);
 
-    this.tasks.push(task);
-    return task;
+    return await this.taskRepository.save(task);
   }
 }

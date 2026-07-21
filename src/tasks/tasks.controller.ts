@@ -1,17 +1,22 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
+
 import { TasksService } from './tasks.service';
+import { CreateTaskDto } from './dtos/create-task.dto';
+import { Task } from './entities/task.entity';
 
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  getTasks() {
+  async getTasks(): Promise<Task[]> {
     return this.tasksService.findAll();
   }
 
   @Post()
-  createTask(@Body() body: { title: string }) {
-    return this.tasksService.create(body.title);
+  async createTask(
+    @Body() createTaskDto: CreateTaskDto,
+  ): Promise<Task> {
+    return this.tasksService.create(createTaskDto);
   }
 }
